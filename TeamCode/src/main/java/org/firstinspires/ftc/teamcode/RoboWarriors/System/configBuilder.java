@@ -110,6 +110,27 @@ public class configBuilder {
         invalidEnum(DcMotor.ZeroPowerBehavior.class, entry.get(3), key, "zero power");
     }
 
+    private void validateServoConfig(String key, List<String> entry) {
+        if (entry == null) {
+            errors.add("Servo '" + key + "' has no entry");
+            return;
+        }
+
+        if (entry.size() != 4) {
+            errors.add("Servo '" + key + "' needs 4 values [name, direction, runMode, zeroPower], found " + entry.size());
+            return;
+        }
+
+        String name = entry.get(0);
+        if (name == null || name.isEmpty()) {
+            errors.add("Motor '" + key + "': hardware name (first value) is empty");
+        }
+
+        invalidEnum(DcMotor.Direction.class, entry.get(1), key, "direction");
+        invalidEnum(DcMotor.RunMode.class, entry.get(2), key, "run mode");
+        invalidEnum(DcMotor.ZeroPowerBehavior.class, entry.get(3), key, "zero power");
+    }
+
     private void validateNumbers() {
         if (config.controls == null) {
             warnings.add("Controls not set in config. Default values used.");

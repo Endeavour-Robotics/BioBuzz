@@ -39,8 +39,8 @@ public class AutonRed_Test1 extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(31.3675, 9.8, 270);
-    private final Pose forwardtoShoot = poseFactory.of(46.9864, 14.9269, 270);
+    private final Pose start = poseFactory.of(31.3675, 9.8, 90);
+    private final Pose forwardtoShoot = poseFactory.of(46.9864, 14.9269, 90);
     private final Pose gotoHPStart = poseFactory.of(46.9864, 14.9269, 270);
     private final Pose gotoHP = poseFactory.of(12.4531, 20.758, 270);
     private final Pose point3Start = poseFactory.of(12.4531, 20.758, 270);
@@ -53,10 +53,10 @@ public class AutonRed_Test1 extends LinearOpMode {
     private final Pose crabtoHP = poseFactory.of(12.6324, 20.4765, 270);
     private final Pose crabtoHPControl1 = poseFactory.of(19.9797, 105.646, 0);
     private final Pose point6Start = poseFactory.of(12.6324, 20.4765, 270);
-    private final Pose point6 = poseFactory.of(12.0734, 12.1345, 270);
-    private final Pose crabtoShoot_2Start = poseFactory.of(12.0734, 12.1345, 270);
-    private final Pose crabtoShoot_2 = poseFactory.of(47.1304, 15.3637, 270);
-    private final Pose point8Start = poseFactory.of(47.1304, 15.3637, 270);
+    private final Pose point6 = poseFactory.of(12.8945, 14.0504, 270);
+    private final Pose crabtoShoot_2Start = poseFactory.of(12.8945, 14.0504, 90);
+    private final Pose crabtoShoot_2 = poseFactory.of(47.1304, 15.3637, 90);
+    private final Pose point8Start = poseFactory.of(47.1304, 15.3637, 90);
     private final Pose point8 = poseFactory.of(31.5633, 13.3226, 90);
 
     // Autonomous routine

@@ -12,7 +12,7 @@ public class configClasses {
     public static class Meta {
         public String configName, teamNumber, teamName, version, game, lastEdited;
         public Integer year;
-        public Boolean prod;
+        public Boolean debug;
     }
     public static class Hardware {
         public Map<String, List<String>> motorConfig;   // [name, direction, runMode, zeroPower]

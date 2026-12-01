@@ -30,7 +30,7 @@ public class ManualOp_BioBuzz extends OpMode {
     double fb, rt, cw;
     boolean intake = false, outtake = false;
     boolean debug;
-    int takerange;
+    int intakerange, outtakerange;
 
     @Override
     public void init() {
@@ -65,38 +65,38 @@ public class ManualOp_BioBuzz extends OpMode {
         if (Math.abs(cw) < config.config.controls.deadZone) cw = 0;
 
         if (config.has("intake")) {
-            if (gamepad2.left_bumper && gamepad2.leftBumperWasReleased()) {
+            if (gamepad2.leftBumperWasReleased()) {
                 intake = !intake;
             }
 
             if (intake) {
-                robot.teleop.take("in", config.config.motorPowers.intake.get(0));
+                robot.teleop.take("in", config.config.motorPowers.intake.get(intakerange));
             } else {
                 robot.teleop.take("in", 0);
+            }
+
+            if (gamepad2.leftTriggerWasPressed()) {
+                intakerange = (intakerange + 1) % config.config.motorPowers.intake.size();
             }
         }
 
         if (config.has("outtake")) {
-            if (gamepad2.right_bumper && gamepad2.rightBumperWasReleased()) {
+            if (gamepad2.rightBumperWasReleased()) {
                 outtake = !outtake;
             }
 
             if (outtake) {
-                robot.teleop.take("out", config.config.motorPowers.outtake.get(takerange));
+                robot.teleop.take("out", config.config.motorPowers.outtake.get(outtakerange));
             } else {
                 robot.teleop.take("out", 0);
             }
 
-            if (gamepad2.dpad_up && gamepad2.dpadUpWasReleased() && takerange < config.config.motorPowers.outtake.size() - 1) {
-                takerange++;
-            }
-
-            if (gamepad2.dpad_down && gamepad2.dpadDownWasReleased() && takerange > 0) {
-                takerange--;
+            if (gamepad2.rightTriggerWasPressed()) {
+                outtakerange = (outtakerange + 1) % config.config.motorPowers.outtake.size();
             }
         }
 
-        if ((gamepad2.dpad_right | gamepad1.dpad_right) && (gamepad2.dpadRightWasReleased() | gamepad1.dpadRightWasReleased()) && debugMode) debug = !debug;
+        if ((gamepad2.dpadRightWasReleased() || gamepad1.dpadRightWasReleased()) && debugMode) debug = !debug;
         if (debug) debug();
 
         robot.teleop.drive(fb, rt, cw);
@@ -106,8 +106,7 @@ public class ManualOp_BioBuzz extends OpMode {
         console.h1("Debug Menu", "#DDD");
         console.info("In?" + intake);
         console.info("Out?" + outtake);
-        console.info("Takerange:" + takerange + "Take power:" + config.config.motorPowers.outtake.get(takerange));
+        console.info("Intake-range:" + intakerange + "Intake power:" + config.config.motorPowers.outtake.get(intakerange));
         console.log(String.format(Locale.ENGLISH, "Movement Values FB: %.2f | RT: %.2f | CW: %.2f", fb, rt, cw)); // Forwards|Backwards Rotate Crabwalk
-        tm.update();
     }
 }

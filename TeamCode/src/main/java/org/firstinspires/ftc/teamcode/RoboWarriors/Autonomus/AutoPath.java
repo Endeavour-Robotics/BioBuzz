@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RoboWarriors.Autonomus;
 
+import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -9,6 +10,7 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -17,39 +19,39 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.Pedro.RoboWarriors.Constants;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
-public class AutonPathRed1 extends LinearOpMode {
+public class AutoPath extends LinearOpMode {
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    // Every point one the field put into coordinates.
-    private final Pose start = poseFactory.of(56.4707, 10.0293, 90);
-    private final Pose shoot1 = poseFactory.of(56.2599, 15.5007, 270);
-    private final Pose intake1Start = poseFactory.of(56.2599, 15.5007, 270);
-    private final Pose intake1 = poseFactory.of(10.522, 10.7949, 270);
-    private final Pose shoot2Start = poseFactory.of(10.522, 10.7949, 270);
-    private final Pose shoot2 = poseFactory.of(58.1363, 106.6846, 111);
-    private final Pose shoot2Control1 = poseFactory.of(26.8082, 111.8487, 0);
-    private final Pose intake2Start = poseFactory.of(58.1363, 106.6846, 111);
+    private final Pose start = poseFactory.of(56.711, 8.8281, 90);
+    private final Pose shoot1 = poseFactory.of(56.5001, 18.1434, 90);
+    private final Pose intake1Start = poseFactory.of(56.5001, 18.1434, 90);
+    private final Pose intake1 = poseFactory.of(10.522, 12.9571, 270);
+    private final Pose shoot2Start = poseFactory.of(10.522, 12.9571, 270);
+    private final Pose shoot2 = poseFactory.of(58.1363, 106.6846, 270);
+    private final Pose shoot2Control1 = poseFactory.of(22.2437, 115.4523, 0);
+    private final Pose intake2Start = poseFactory.of(58.1363, 106.6846, 270);
     private final Pose intake2 = poseFactory.of(46.4265, 127.6871, 90);
     private final Pose shoot3Start = poseFactory.of(46.4265, 127.6871, 90);
-    private final Pose shoot3 = poseFactory.of(45.7644, 113.2425, 180);
-    private final Pose intake3 = poseFactory.of(13.8914, 46.6887, 180);
-    private final Pose intake3Control1 = poseFactory.of(26.1334, 87.8554, 0);
-    private final Pose shoot4Start = poseFactory.of(13.8914, 46.6887, 180);
-    private final Pose shoot4 = poseFactory.of(57.3037, 30.3973, 0);
+    private final Pose shoot3 = poseFactory.of(45.7644, 113.2425, 300);
+    private final Pose intake3Start = poseFactory.of(45.7644, 113.2425, 300);
+    private final Pose intake3 = poseFactory.of(12.6902, 45.9679, 180);
+    private final Pose intake3Control1 = poseFactory.of(23.731, 87.6152, 0);
+    private final Pose shoot4Start = poseFactory.of(12.6902, 45.9679, 180);
+    private final Pose shoot4 = poseFactory.of(57.3037, 30.3973, 90);
 
-    // Autonomous routine in order.
+    // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, shoot1()), // Moves forward then shoots the four pollen inside the robot.
-                follow(follower, intake1()), // Goes to the corner of the field and intakes the pollen.
-                follow(follower, shoot2()), // Goes to the other side of the field and shoots four balls.
-                follow(follower, intake2()), // Goes to the flower and intakes four balls.
-                follow(follower, shoot3()), // Drives back and shoots four balls.
-                follow(follower, intake3()), // Goes to the second flower and intakes four balls.
-                follow(follower, shoot4()) // Goes back to the other side and shoots four.
+                follow(follower, shoot1()),
+                follow(follower, intake1()),
+                follow(follower, shoot2()),
+                follow(follower, intake2()),
+                follow(follower, shoot3()),
+                follow(follower, intake3()),
+                follow(follower, shoot4())
         );
     }
 
@@ -101,7 +103,7 @@ public class AutonPathRed1 extends LinearOpMode {
     }
 
     public Path intake3() {
-        return Paths.curve(shoot3, intake3Control1, intake3).constant(intake3);
+        return Paths.curve(intake3Start, intake3Control1, intake3).linear(intake3Start, intake3);
     }
 
     public Path shoot4() {

@@ -17,6 +17,7 @@ import java.io.File;
 @TeleOp(name="ManualOP", group="BioBuzz")
 public class ManualOp_BioBuzz extends OpMode {
     private Console console;
+    private Console Console;
     bot robot = new bot();
     Telemetry tm;
     configBuilder config = new configBuilder();

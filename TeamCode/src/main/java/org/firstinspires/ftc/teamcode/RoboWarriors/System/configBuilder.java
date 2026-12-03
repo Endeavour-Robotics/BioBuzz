@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.RoboWarriors.System;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import java.util.ArrayList;
@@ -20,10 +22,12 @@ import java.io.File;
 public class configBuilder {
     public boolean hasErrors() { return !errors.isEmpty(); }
     public boolean hasWarnings() { return !warnings.isEmpty(); }
-    public boolean has(String key) { return motors.containsKey(key); }
+    public boolean hasMotor(String key) { return motors.containsKey(key); }
+    public boolean hasServo(String key) { return servos.containsKey(key); }
     private boolean outOf_Range(Double value, double low, double high) { return value < low || value > high; }
     private final String[] req_motors = { "fl", "fr", "bl", "br" };
     private final Map<String, DcMotor> motors = new HashMap<>();
+    private final Map<String, Servo> servos = new HashMap<>();
 
     // RUNTIME VARIABLES
     private static final double DEFAULT_SPEED_LIMIT = 0.8;
@@ -38,6 +42,7 @@ public class configBuilder {
         errors.clear();
         warnings.clear();
         motors.clear();
+        servos.clear();
 
         // Try to read file from $sd-f-dir (allows for changing without pushing
         String json;
@@ -53,6 +58,7 @@ public class configBuilder {
         if (hasErrors()) return;
 
         setupMotors(hwMap);
+        setupServos(hwMap);
 
         kinematics.put("br", (fb, rt, cw) -> fb - rt + cw);
         kinematics.put("bl", (fb, rt, cw) -> fb + rt - cw);
@@ -116,19 +122,15 @@ public class configBuilder {
             return;
         }
 
-        if (entry.size() != 4) {
-            errors.add("Servo '" + key + "' needs 4 values [name, direction, runMode, zeroPower], found " + entry.size());
+        if (entry.size() != 2) {
+            errors.add("Servo '" + key + "' needs 2 values [name, mode, ], found " + entry.size());
             return;
         }
 
         String name = entry.get(0);
         if (name == null || name.isEmpty()) {
-            errors.add("Motor '" + key + "': hardware name (first value) is empty");
+            errors.add("Servo '" + key + "': hardware name (first value) is empty");
         }
-
-        invalidEnum(DcMotor.Direction.class, entry.get(1), key, "direction");
-        invalidEnum(DcMotor.RunMode.class, entry.get(2), key, "run mode");
-        invalidEnum(DcMotor.ZeroPowerBehavior.class, entry.get(3), key, "zero power");
     }
 
     private void validateNumbers() {
@@ -199,6 +201,20 @@ public class configBuilder {
         }
     }
 
+    private void setupServos(HardwareMap hwMap) {
+        for (String key : config.hardware.servoConfig.keySet()) {
+            List<String> entry = config.hardware.servoConfig.get(key);
+            try {
+                // entry.get(0) is the name the CH knows; e.g. "turret"
+                Servo servo = hwMap.get(Servo.class, entry.get(0));
+                servos.put(key, servo);
+            } catch (IllegalArgumentException e) {
+                // hwMap.get throws this when no device has that name on the CH
+                errors.add("Servo '" + key + "': no device named '" + entry.get(0) + "' on the robot");
+            }
+        }
+    }
+
     public void validate() {
         if (config.meta == null || config.meta.configName == null) {
             warnings.add("meta.configName is missing");
@@ -207,7 +223,9 @@ public class configBuilder {
             errors.add("hardware.motorConfig is missing");
             return;
         }
+
         Map<String, List<String>> mc = config.hardware.motorConfig;
+        Map<String, List<String>> sc = config.hardware.servoConfig;
 
         for (String key : req_motors) {
             if (!mc.containsKey(key)) errors.add("Required motor '" + key + "' is missing");
@@ -215,6 +233,10 @@ public class configBuilder {
 
         for (String key : mc.keySet()) {
             validateMotorConfig(key, mc.get(key));
+        }
+
+        for (String key : sc.keySet()) {
+            validateServoConfig(key, sc.get(key));
         }
 
         validateNumbers();
@@ -225,6 +247,13 @@ public class configBuilder {
         if (m == null) throw new MissingHardwareException(
                 "Config has no motor '" + key + "'. Available: " + motors.keySet());
         return m;
+    }
+
+    public Servo servo(String key) {
+        Servo s = servos.get(key);
+        if (s == null) throw new MissingHardwareException(
+                "Config has no servo '" + key + "'. Available: " + servos.keySet());
+        return s;
     }
 
     public DcMotor fl() { return motor("fl"); }

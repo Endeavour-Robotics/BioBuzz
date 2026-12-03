@@ -38,5 +38,17 @@ public class biobuzzConfigurer implements seasonConfigurer {
                 }
             }
         }
+        if (hasMotor(config, "launchingMotor")) {
+            if (config.motorPowers.launchingMotor == null || config.motorPowers.launchingMotor.isEmpty()) {
+                warnings.add("Array Key 'launchingMotor' not set. Using default 0.7");
+                config.motorPowers.launchingMotor = new ArrayList<>();
+                config.motorPowers.launchingMotor.add(0.7);
+            } else {
+                for (Double power : config.motorPowers.launchingMotor) {
+                    if (power == null || outOf_Range(power, -1, 1))
+                        errors.add("SOME value for Array Key 'launchingMotor' not in range [-1, 1]");
+                }
+            }
+        }
     }
 }

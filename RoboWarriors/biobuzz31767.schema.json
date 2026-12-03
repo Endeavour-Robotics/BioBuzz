@@ -32,7 +32,10 @@
           "required": ["fl", "fr", "bl", "br"],
           "additionalProperties": { "$ref": "#/$defs/motorEntry" }
         },
-        "servoConfig": { "type": "object" },
+        "servoConfig": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": { "$ref": "#/$defs/servoEntry" }},
         "imuConfig":   { "type": "object" }
       }
     },
@@ -47,7 +50,8 @@
           "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
         },
         "intake":  { "$ref": "#/$defs/presets" },
-        "outtake": { "$ref": "#/$defs/presets" }
+        "outtake": { "$ref": "#/$defs/presets" },
+        "launchingMotor": { "$ref":  "#/$defs/presets" }
       }
     },
 
@@ -77,6 +81,14 @@
     "presets": {
       "type": "array",
       "items": { "type": "number", "minimum": -1, "maximum": 1 }
+    },
+    "servoEntry": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "prefixItems": [
+        { "type":  "string", "minLength": 1 }
+      ]
     }
   }
 }

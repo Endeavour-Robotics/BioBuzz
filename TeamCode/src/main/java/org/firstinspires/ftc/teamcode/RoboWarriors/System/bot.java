@@ -19,7 +19,7 @@ public class bot {
 
     public TeleOp teleop = new TeleOp();
     public Auto auto = new Auto();
-    private double limitHelper(double speed, double limit) { return Math.abs(speed) / limit; }
+    private double limitHelper(double speed, double limit) { return Math.copySign(Math.min(Math.abs(speed), limit), speed); }
     private void botDrive(double fb, double rt, double cw) {
         double flSpeed = Objects.requireNonNull(config.kinematics.get("fl")).calculate(fb, rt, cw);
         double frSpeed = Objects.requireNonNull(config.kinematics.get("fr")).calculate(fb, rt, cw);
@@ -59,7 +59,7 @@ public class bot {
         this.out = config.hasMotor("outtake") ? config.motor("outtake") : null;
         this.lm = config.hasMotor("launchingMotor") ? config.motor("launchingMotor") : null;
 
-        this.svt = config.hasServo("svt") ? config.servo("svt") : null;
+        this.svt = config.hasServo(svt) ? config.servo("svt") : null;
 
         this.flLimit = config.getDefaultSpeedLimit("fl");
         this.frLimit = config.getDefaultSpeedLimit("fr");
@@ -90,10 +90,12 @@ public class bot {
          * @param key The Servo you are targetting
          * @param angle The Angle of the servo
          */
-        public void servo(String key, double angle) {
-            if (key.equals("turret") || key.equals("svt")) {
-                if (svt != null) svt.setPosition(angle);
-            }
+        public void servo(Servo key, double angle) {
+            if (config.hasServo(key)) key.setPosition(angle);
+        }
+
+        public double servoPos(Servo key) {
+            return key.getPosition();
         }
     }
 

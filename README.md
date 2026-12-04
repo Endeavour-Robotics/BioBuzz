@@ -26,10 +26,11 @@
       "version": "0.0.2", // Config Version
       "game": "BIOBUZZ", // Game Name;; 2025: DECODE; 2026: BIOBUZZ
       "year": 2026, // Add one for secondary year (ex 2026 -> 2027)
-      "lastEdited": "11/21/2026",
-      "prod": false // Production?
+      "lastEdited": "2026-12-04", // ISO standard format
+      "debug": false // Debug mode enabled?
     },
   
+    // All accessible via config.hardware.$key
     "hardware": {
       "motorConfig": {
         // fl, fr, bl, br are all required.
@@ -39,16 +40,18 @@
         "br": ["BackRight", "FORWARD", "RUN_WITHOUT_ENCODER", "BRAKE"],
   
         "intake": ["Intake", "REVERSE", "RUN_WITHOUT_ENCODER", "BRAKE"], // SEASON SPECIFIC
-        "outtake": ["Outtake", "FORWARD", "RUN_WITHOUT_ENCODER", "FLOAT"] // SEASON SPECIFIC
+        "outtake": ["Outtake", "FORWARD", "RUN_WITHOUT_ENCODER", "FLOAT"], // SEASON SPECIFIC
+        "launchingMotor": ["launchingMotor", "FORWARD", "RUN_WITHOUT_ENCODER", "BRAKE"] // SEASON SPECIFIC
       },
       "servoConfig": {
-        // This has not been set up
+        "svt": ["turret"] // SEASON SPECIFIC || ONE ARGUMENT ("NAME")
       },
       "imuConfig": {
         // This has not been set up
       }
     },
-  
+
+    // All accessible via config.motorPowers.$key
     "motorPowers":{
       "speedLimits": {
         "fl": 0.7,
@@ -56,14 +59,18 @@
         "bl": 0.7,
         "br": 0.7
       },
-      // Each item of the array is added as a possible power, not as a range
+
+      // Each item of the array is added as an accessible power; not a range
+      // Supports multiple values
       "intake": [0.7], // SEASON SPECIFIC
-      "outtake": [0.45, 0.65, 0.8] // SEASON SPECIFIC
+      "outtake": [0.95], // SEASON SPECIFIC
+      "launchingMotor": [0.8] // SEASON SPECIFIC
     },
-  
+
+    // All accessible via config.controls.$key
     "controls": {
       "scheme": "joystick", // Only joystick has been implemented, others may come such as our DECODE control scheme
-      "invert": false, // "invert": false = right stick for forward/backward/strafe; left stick for turn
+      "invert": false, // "invert": false = left stick for forward/backward/strafe; right stick for turn
       "deadZone": 0.25 // 0-1
     } 
   }

@@ -18,14 +18,13 @@ import java.io.File;
 @TeleOp(name="ManualOP", group="BioBuzz")
 public class ManualOp_BioBuzz extends OpMode {
     private Console console;
-    private Console Console;
     bot robot = new bot();
     Telemetry tm;
     configBuilder config = new configBuilder();
     seasonConfigurer season = new biobuzzConfigurer(); // BioBuzz season
 
     // RUNTIME VARIABLES
-    boolean debugMode = true;
+    boolean debugMode;
     final double fb_fix = -1;
 
     // PUBLICITY VARIABLES
@@ -34,6 +33,7 @@ public class ManualOp_BioBuzz extends OpMode {
     boolean debug;
     int intakerange, outtakerange;
     public boolean waiting;
+    public ElapsedTime actionTimer = new ElapsedTime();
 
     @Override
     public void init() {
@@ -44,11 +44,12 @@ public class ManualOp_BioBuzz extends OpMode {
         File file = new File(AppUtil.FIRST_FOLDER, "Robo Warriors/biobuzz31767.jsonc");
 
         config.init(file, hardwareMap, season);
+        robot.init(config);
 
-        if (config.hasErrors()) { for (String key : config.errors) {console.error("Config", key, true);} tm.update(); }
+        if (config.hasErrors()) { for (String key : config.errors) {console.error("Config", key, true);} tm.update(); return; }
         if (config.hasWarnings()) { for (String key : config.warnings) {console.warn("Config", key, true);} tm.update(); }
 
-        robot.init(config);
+        debugMode = config.config.meta.debug;
     }
 
     @Override
@@ -100,12 +101,11 @@ public class ManualOp_BioBuzz extends OpMode {
                 outtakerange = (outtakerange + 1) % config.config.motorPowers.outtake.size();
             }
         }
-        ElapsedTime actionTimer = new ElapsedTime();
 
-        if (gamepad2.aWasReleased()) {
-            robot.teleop.servo("svt", 0.05); // Divide the angle by 300
+        if (gamepad2.cross) {
+            robot.teleop.servo(robot.svt, 0.05); // Divide the angle by 300
         } else {
-            robot.teleop.servo("svt", 0.63333333333);
+            robot.teleop.servo(robot.svt, 0.63333333333);
         }
 
         if (gamepad2.squareWasReleased()) {
@@ -116,6 +116,7 @@ public class ManualOp_BioBuzz extends OpMode {
         if (waiting && actionTimer.milliseconds() >= 500) {
             robot.teleop.drive(0, 0.5, 0);
             waiting = false;
+            actionTimer.reset();
         }
 
         if ((gamepad2.dpadRightWasReleased() || gamepad1.dpadRightWasReleased()) && debugMode) debug = !debug;
@@ -128,8 +129,10 @@ public class ManualOp_BioBuzz extends OpMode {
         console.h1("Debug Menu", "#DDD");
         console.info("In?" + intake);
         console.info("Out?" + outtake);
+        console.info("Waiting?" + waiting);
         console.info("Intake-range:" + intakerange + "Intake power:" + config.config.motorPowers.intake.get(intakerange));
-        console.info("Outtake-range:" + outtakerange + "Intake power:" + config.config.motorPowers.outtake.get(intakerange));
+        console.info("Outtake-range:" + outtakerange + "Intake power:" + config.config.motorPowers.outtake.get(outtakerange));
         console.log(String.format(Locale.ENGLISH, "Movement Values FB: %.2f | RT: %.2f | CW: %.2f", fb, rt, cw)); // Forwards|Backwards Rotate Crabwalk
+        console.info("Servo Position", String.format(Locale.ENGLISH, "%.4f", robot.teleop.servoPos(robot.svt)));
     }
 }

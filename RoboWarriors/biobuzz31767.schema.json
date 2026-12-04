@@ -5,7 +5,7 @@
   "required": ["hardware", "motorPowers"],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": { "type": "object" },
 
     "meta": {
       "type": "object",
@@ -17,7 +17,7 @@
         "version":    { "type": "string" },
         "game":       { "type": "string" },
         "year":       { "type": "integer" },
-        "prod":       { "type": "boolean" },
+        "debug":      { "type": "boolean" },
         "lastEdited": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
       }
     },
@@ -29,12 +29,13 @@
       "properties": {
         "motorConfig": {
           "type": "object",
+          "title": "Motor Configuration",
+          "description": "Configures the motors automatically. Uses [NAME, DIRECTION, ENCODER_MODE, ZERO_POWER_BEHAVIOUR]",
           "required": ["fl", "fr", "bl", "br"],
           "additionalProperties": { "$ref": "#/$defs/motorEntry" }
         },
         "servoConfig": {
           "type": "object",
-          "required": [],
           "additionalProperties": { "$ref": "#/$defs/servoEntry" }},
         "imuConfig":   { "type": "object" }
       }

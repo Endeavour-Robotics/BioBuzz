@@ -23,7 +23,7 @@ public class configBuilder {
     public boolean hasErrors() { return !errors.isEmpty(); }
     public boolean hasWarnings() { return !warnings.isEmpty(); }
     public boolean hasMotor(String key) { return motors.containsKey(key); }
-    public boolean hasServo(String key) { return servos.containsKey(key); }
+    public boolean hasServo(Servo key) { return servos.containsKey(String.valueOf(key)); }
     private boolean outOf_Range(Double value, double low, double high) { return value < low || value > high; }
     private final String[] req_motors = { "fl", "fr", "bl", "br" };
     private final Map<String, DcMotor> motors = new HashMap<>();
@@ -102,7 +102,7 @@ public class configBuilder {
         }
 
         if (entry.size() != 4) {
-            errors.add("Motor '" + key + "' needs 4 values [name, direction, runMode, zeroPower], found " + entry.size());
+            errors.add("Motor '" + key + "' needs 4 values [name, direction, runMode, zeroPower], found " + entry.size() + " total entries.");
             return;
         }
 
@@ -122,8 +122,8 @@ public class configBuilder {
             return;
         }
 
-        if (entry.size() != 2) {
-            errors.add("Servo '" + key + "' needs 2 values [name, mode, ], found " + entry.size());
+        if (entry.size() != 1) {
+            errors.add("Servo '" + key + "' needs 1 value [name], found " + entry.size() + " total entries.");
             return;
         }
 

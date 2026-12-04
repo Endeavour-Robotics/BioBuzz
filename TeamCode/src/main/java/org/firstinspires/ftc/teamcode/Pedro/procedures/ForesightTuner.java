@@ -618,7 +618,7 @@ class HeadingTuner extends TuningOpMode<Double> {
     Function<HardwareMap, Drivetrain> drivetrainFunction;
 
     private static final double POWER = 0.4;
-    private static final double RUNTIME = 1.2;
+    private static final double RUNTIME = 15.0;
     private static final int SAMPLES = 15;
     public static double ALPHA = 18.25;
 

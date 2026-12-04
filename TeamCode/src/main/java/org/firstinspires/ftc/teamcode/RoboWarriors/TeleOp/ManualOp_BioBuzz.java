@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RoboWarriors.TeleOp;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
@@ -17,14 +18,13 @@ import java.io.File;
 @TeleOp(name="ManualOP", group="BioBuzz")
 public class ManualOp_BioBuzz extends OpMode {
     private Console console;
-    private Console Console;
     bot robot = new bot();
     Telemetry tm;
     configBuilder config = new configBuilder();
     seasonConfigurer season = new biobuzzConfigurer(); // BioBuzz season
 
     // RUNTIME VARIABLES
-    boolean debugMode = true;
+    boolean debugMode;
     final double fb_fix = -1;
 
     // PUBLICITY VARIABLES
@@ -32,6 +32,8 @@ public class ManualOp_BioBuzz extends OpMode {
     boolean intake = false, outtake = false;
     boolean debug;
     int intakerange, outtakerange;
+    public boolean waiting;
+    public ElapsedTime actionTimer = new ElapsedTime();
 
     @Override
     public void init() {
@@ -43,10 +45,12 @@ public class ManualOp_BioBuzz extends OpMode {
 
         config.init(file, hardwareMap, season);
 
-        if (config.hasErrors()) { for (String key : config.errors) {console.error("Config", key, true);} tm.update(); }
+        if (config.hasErrors()) { for (String key : config.errors) {console.error("Config", key, true);} tm.update(); return; }
         if (config.hasWarnings()) { for (String key : config.warnings) {console.warn("Config", key, true);} tm.update(); }
 
         robot.init(config);
+
+        debugMode = true;
     }
 
     @Override
@@ -65,7 +69,7 @@ public class ManualOp_BioBuzz extends OpMode {
         if (Math.abs(rt) < config.config.controls.deadZone) rt = 0;
         if (Math.abs(cw) < config.config.controls.deadZone) cw = 0;
 
-        if (config.has("intake")) {
+        if (config.hasMotor("intake")) {
             if (gamepad2.leftBumperWasReleased()) {
                 intake = !intake;
             }
@@ -81,20 +85,41 @@ public class ManualOp_BioBuzz extends OpMode {
             }
         }
 
-        if (config.has("outtake")) {
+        if (config.hasMotor("outtake")) {
             if (gamepad2.rightBumperWasReleased()) {
                 outtake = !outtake;
             }
 
             if (outtake) {
+                robot.teleop.take("lm", config.config.motorPowers.launchingMotor.get(0));
                 robot.teleop.take("out", config.config.motorPowers.outtake.get(outtakerange));
             } else {
                 robot.teleop.take("out", 0);
+                robot.teleop.take("lm", 0);
             }
 
             if (gamepad2.rightTriggerWasPressed()) {
                 outtakerange = (outtakerange + 1) % config.config.motorPowers.outtake.size();
             }
+        }
+
+        // Servo stuff; Higher is more up; 180 is the lowest you should use
+        if (gamepad2.cross) {
+            robot.teleop.servo("svt", 250);
+        } else {
+            robot.teleop.servo("svt", 180);
+        }
+
+        // Not working; Supposed to rotate robot a bit for about a second, then go back
+        if (gamepad2.squareWasReleased()) {
+            robot.teleop.drive(0, -0.5, 0);
+            waiting = true;
+        }
+
+        if (waiting && actionTimer.milliseconds() >= 1000) {
+            robot.teleop.drive(0, 0.5, 0);
+            waiting = false;
+            actionTimer.reset();
         }
 
         if ((gamepad2.dpadRightWasReleased() || gamepad1.dpadRightWasReleased()) && debugMode) debug = !debug;
@@ -107,7 +132,10 @@ public class ManualOp_BioBuzz extends OpMode {
         console.h1("Debug Menu", "#DDD");
         console.info("In?" + intake);
         console.info("Out?" + outtake);
-        console.info("Intake-range:" + intakerange + "Intake power:" + config.config.motorPowers.outtake.get(intakerange));
+        console.info("Waiting?" + waiting);
+        console.info("Intake-range:" + intakerange + "Intake power:" + config.config.motorPowers.intake.get(intakerange));
+        console.info("Outtake-range:" + outtakerange + "Intake power:" + config.config.motorPowers.outtake.get(outtakerange));
         console.log(String.format(Locale.ENGLISH, "Movement Values FB: %.2f | RT: %.2f | CW: %.2f", fb, rt, cw)); // Forwards|Backwards Rotate Crabwalk
+        console.info("Servo Position", String.format(Locale.ENGLISH, "%.4f", robot.teleop.servoPos(robot.svt)));
     }
 }

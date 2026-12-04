@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RoboWarriors.System;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import java.util.*;
 
@@ -11,13 +12,17 @@ public class bot {
     public double frLimit;
     public double blLimit;
     public double brLimit;
-    public double inLimit;
+    public double inLimit, lmLimit;
+    // I always use three characters for servos and two for motors
+    // FrontLeft, FrontRight, BackLeft, BackRight \n Intake, Outtake, LaunchingMotor
     public DcMotor fl, fr, bl, br;
-    public DcMotor in, out;
+    public DcMotor in, ot, lm;
+    // Servo Ticker, Turret
+    public Servo svt, trt;
 
     public TeleOp teleop = new TeleOp();
     public Auto auto = new Auto();
-    private double limitHelper(double speed, double limit) { return Math.abs(speed) / limit; }
+    private double limitHelper(double speed, double limit) { return Math.copySign(Math.min(Math.abs(speed), limit), speed); }
     private void botDrive(double fb, double rt, double cw) {
         double flSpeed = Objects.requireNonNull(config.kinematics.get("fl")).calculate(fb, rt, cw);
         double frSpeed = Objects.requireNonNull(config.kinematics.get("fr")).calculate(fb, rt, cw);
@@ -53,14 +58,21 @@ public class bot {
         this.fr = config.fr();
         this.bl = config.bl();
         this.br = config.br();
-        this.in = config.has("intake") ? config.motor("intake") : null;
-        this.out = config.has("outtake") ? config.motor("outtake") : null;
+
+        // These are one-liner if statements; if (first arg) true: ? runs; else : runs
+        this.in = config.hasMotor("intake") ? config.motor("intake") : null;
+        this.ot = config.hasMotor("outtake") ? config.motor("outtake") : null;
+        this.lm = config.hasMotor("launchingMotor") ? config.motor("launchingMotor") : null;
+
+        this.svt = config.hasServo("svt") ? config.servo("svt") : null;
+        this.trt = config.hasServo("turret") ? config.servo("turret") : null;
 
         this.flLimit = config.getDefaultSpeedLimit("fl");
         this.frLimit = config.getDefaultSpeedLimit("fr");
         this.blLimit = config.getDefaultSpeedLimit("bl");
         this.brLimit = config.getDefaultSpeedLimit("br");
         this.inLimit = config.config.motorPowers.intake.get(0);
+        this.lmLimit = config.config.motorPowers.launchingMotor.get(0);
     }
 
     @FunctionalInterface
@@ -74,8 +86,26 @@ public class bot {
             if (inout.equals("in")) {
                 if (in != null) in.setPower(takePower);
             } else if (inout.equals("out")) {
-                if (out != null) out.setPower(takePower);
+                if (ot != null) ot.setPower(takePower);
+            } else if (inout.equals("lm")) {
+                if (lm != null) lm.setPower(takePower);
             }
+        }
+
+        /** Sets the specified servo to the specified angle.
+         * @param key The Servo you are targeting
+         * @param angle The Angle of the servo
+         */
+        public void servo(String key, double angle) {
+            Servo target = config.servo(key);
+
+            if (target != null) {
+                target.setPosition(angle / 300.0);
+            }
+        }
+
+        public double servoPos(Servo key) {
+            return key.getPosition();
         }
     }
 
@@ -91,12 +121,14 @@ public class bot {
             }
 
             if (inout.equals("out") || inout.equals("outtake") || /* Some people don't know */ inout.equals("outake")) {
-                if (out != null) out.setPower(speed);
+                if (lm != null) lm.setPower(0.8);
+                if (ot != null) ot.setPower(speed);
             }
         }
     }
 
-    /** @param movement Stops the four movement motors
+    /** Stops all motors based on boolean parameters
+     * @param movement Stops the four movement motors
      *  @param inout Stops intake and outtake motors   */
     public void stop(boolean movement, boolean inout) {
         if (movement) {
@@ -108,7 +140,8 @@ public class bot {
 
         if (inout){
             if (in != null) in.setPower(0);
-            if (out != null) out.setPower(0);
+            if (ot != null) ot.setPower(0);
+            if (lm != null) lm.setPower(0);
         }
     }
 }

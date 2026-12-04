@@ -21,7 +21,7 @@ public class configClasses {
     }
     public static class MotorPowers {
         public Map<String, Double> speedLimits;
-        public List<Double> intake, outtake;
+        public List<Double> intake, outtake, launchingMotor;
     }
     public static class Controls {
         public String scheme;

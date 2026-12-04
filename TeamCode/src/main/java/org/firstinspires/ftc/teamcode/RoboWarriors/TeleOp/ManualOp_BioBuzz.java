@@ -100,25 +100,22 @@ public class ManualOp_BioBuzz extends OpMode {
                 outtakerange = (outtakerange + 1) % config.config.motorPowers.outtake.size();
             }
         }
+        ElapsedTime actionTimer = new ElapsedTime();
 
-        if (config.hasServo("svt")) {
-            ElapsedTime actionTimer = new ElapsedTime();
+        if (gamepad2.aWasReleased()) {
+            robot.teleop.servo("svt", 0.05); // Divide the angle by 300
+        } else {
+            robot.teleop.servo("svt", 0.63333333333);
+        }
 
-            if (gamepad2.aWasReleased()) {
-                robot.teleop.servo("svt", 0.05); // Divide the angle by 300
-            } else {
-                robot.teleop.servo("svt", 0.63333333333);
-            }
+        if (gamepad2.squareWasReleased()) {
+            robot.teleop.drive(0, -0.5, 0);
+            waiting = true;
+        }
 
-            if (gamepad2.squareWasReleased()) {
-                robot.teleop.drive(0, -0.5, 0);
-                waiting = true;
-            }
-
-            if (waiting && actionTimer.milliseconds() >= 500) {
-                robot.teleop.drive(0, 0.5, 0);
-                waiting = false;g
-            }
+        if (waiting && actionTimer.milliseconds() >= 500) {
+            robot.teleop.drive(0, 0.5, 0);
+            waiting = false;
         }
 
         if ((gamepad2.dpadRightWasReleased() || gamepad1.dpadRightWasReleased()) && debugMode) debug = !debug;

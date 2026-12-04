@@ -6,11 +6,16 @@ public class biobuzzConfigurer implements seasonConfigurer {
     private boolean hasMotor(configClasses cc, String key) {
         return cc.hardware != null && cc.hardware.motorConfig != null && cc.hardware.motorConfig.containsKey(key);
     }
+
+    private boolean hasServo(configClasses cc, String key) {
+        return cc.hardware != null && cc.hardware.servoConfig != null && cc.hardware.servoConfig.containsKey(key);
+    }
     @Override
     public void apply(configClasses config, List<String> warnings, List<String> errors) {
         if (config.motorPowers == null) {
             config.motorPowers = new configClasses.MotorPowers();
         }
+
         if (hasMotor(config, "intake")) {
             if (config.motorPowers.intake == null || config.motorPowers.intake.isEmpty()) {
                 warnings.add("Array Key 'intake' not set. Using default 0.7");

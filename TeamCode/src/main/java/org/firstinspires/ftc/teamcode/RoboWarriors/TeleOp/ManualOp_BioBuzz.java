@@ -44,12 +44,13 @@ public class ManualOp_BioBuzz extends OpMode {
         File file = new File(AppUtil.FIRST_FOLDER, "Robo Warriors/biobuzz31767.jsonc");
 
         config.init(file, hardwareMap, season);
-        robot.init(config);
 
         if (config.hasErrors()) { for (String key : config.errors) {console.error("Config", key, true);} tm.update(); return; }
         if (config.hasWarnings()) { for (String key : config.warnings) {console.warn("Config", key, true);} tm.update(); }
 
-        debugMode = config.config.meta.debug;
+        robot.init(config);
+
+        debugMode = true;
     }
 
     @Override
@@ -102,18 +103,20 @@ public class ManualOp_BioBuzz extends OpMode {
             }
         }
 
+        // Servo stuff; Higher is more up; 180 is the lowest you should use
         if (gamepad2.cross) {
-            robot.teleop.servo(robot.svt, 0.05); // Divide the angle by 300
+            robot.teleop.servo("svt", 250);
         } else {
-            robot.teleop.servo(robot.svt, 0.63333333333);
+            robot.teleop.servo("svt", 180);
         }
 
+        // Not working; Supposed to rotate robot a bit for about a second, then go back
         if (gamepad2.squareWasReleased()) {
             robot.teleop.drive(0, -0.5, 0);
             waiting = true;
         }
 
-        if (waiting && actionTimer.milliseconds() >= 500) {
+        if (waiting && actionTimer.milliseconds() >= 1000) {
             robot.teleop.drive(0, 0.5, 0);
             waiting = false;
             actionTimer.reset();

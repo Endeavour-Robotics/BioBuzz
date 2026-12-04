@@ -23,7 +23,7 @@ public class configBuilder {
     public boolean hasErrors() { return !errors.isEmpty(); }
     public boolean hasWarnings() { return !warnings.isEmpty(); }
     public boolean hasMotor(String key) { return motors.containsKey(key); }
-    public boolean hasServo(Servo key) { return servos.containsKey(String.valueOf(key)); }
+    public boolean hasServo(String key) { return servos.containsKey(key); }
     private boolean outOf_Range(Double value, double low, double high) { return value < low || value > high; }
     private final String[] req_motors = { "fl", "fr", "bl", "br" };
     private final Map<String, DcMotor> motors = new HashMap<>();

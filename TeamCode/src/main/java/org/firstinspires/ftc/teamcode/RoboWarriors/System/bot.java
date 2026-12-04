@@ -13,9 +13,12 @@ public class bot {
     public double blLimit;
     public double brLimit;
     public double inLimit, lmLimit;
+    // I always use three characters for servos and two for motors
+    // FrontLeft, FrontRight, BackLeft, BackRight \n Intake, Outtake, LaunchingMotor
     public DcMotor fl, fr, bl, br;
-    public DcMotor in, out, lm;
-    public Servo svt;
+    public DcMotor in, ot, lm;
+    // Servo Ticker, Turret
+    public Servo svt, trt;
 
     public TeleOp teleop = new TeleOp();
     public Auto auto = new Auto();
@@ -55,18 +58,21 @@ public class bot {
         this.fr = config.fr();
         this.bl = config.bl();
         this.br = config.br();
+
+        // These are one-liner if statements; if (first arg) true: ? runs; else : runs
         this.in = config.hasMotor("intake") ? config.motor("intake") : null;
-        this.out = config.hasMotor("outtake") ? config.motor("outtake") : null;
+        this.ot = config.hasMotor("outtake") ? config.motor("outtake") : null;
         this.lm = config.hasMotor("launchingMotor") ? config.motor("launchingMotor") : null;
 
-        this.svt = config.hasServo(svt) ? config.servo("svt") : null;
+        this.svt = config.hasServo("svt") ? config.servo("svt") : null;
+        this.trt = config.hasServo("turret") ? config.servo("turret") : null;
 
         this.flLimit = config.getDefaultSpeedLimit("fl");
         this.frLimit = config.getDefaultSpeedLimit("fr");
         this.blLimit = config.getDefaultSpeedLimit("bl");
         this.brLimit = config.getDefaultSpeedLimit("br");
         this.inLimit = config.config.motorPowers.intake.get(0);
-        this.lmLimit = config.config.motorPowers.intake.get(0);
+        this.lmLimit = config.config.motorPowers.launchingMotor.get(0);
     }
 
     @FunctionalInterface
@@ -80,18 +86,22 @@ public class bot {
             if (inout.equals("in")) {
                 if (in != null) in.setPower(takePower);
             } else if (inout.equals("out")) {
-                if (out != null) out.setPower(takePower);
+                if (ot != null) ot.setPower(takePower);
             } else if (inout.equals("lm")) {
                 if (lm != null) lm.setPower(takePower);
             }
         }
 
-        /** Sets the specified servo to the specified angle. To find the t^double value of the angle, divide the angle by 300.
-         * @param key The Servo you are targetting
+        /** Sets the specified servo to the specified angle.
+         * @param key The Servo you are targeting
          * @param angle The Angle of the servo
          */
-        public void servo(Servo key, double angle) {
-            if (config.hasServo(key)) key.setPosition(angle);
+        public void servo(String key, double angle) {
+            Servo target = config.servo(key);
+
+            if (target != null) {
+                target.setPosition(angle / 300.0);
+            }
         }
 
         public double servoPos(Servo key) {
@@ -112,7 +122,7 @@ public class bot {
 
             if (inout.equals("out") || inout.equals("outtake") || /* Some people don't know */ inout.equals("outake")) {
                 if (lm != null) lm.setPower(0.8);
-                if (out != null) out.setPower(speed);
+                if (ot != null) ot.setPower(speed);
             }
         }
     }
@@ -130,7 +140,7 @@ public class bot {
 
         if (inout){
             if (in != null) in.setPower(0);
-            if (out != null) out.setPower(0);
+            if (ot != null) ot.setPower(0);
             if (lm != null) lm.setPower(0);
         }
     }

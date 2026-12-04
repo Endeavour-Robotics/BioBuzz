@@ -4,9 +4,9 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Console {
     private final Telemetry telemetry;
-    private static final String COLOR_INFO = "#abd5ff";
-    private static final String COLOR_WARN = "#ffb700";
-    private static final String COLOR_ERROR = "#b80000";
+    private static final String COLOR_INFO = "#7cc2ff";
+    private static final String COLOR_WARN = "#ffae00";
+    private static final String COLOR_ERROR = "#ff0600";
 
     public Console(Telemetry telemetry) {
         this.telemetry = telemetry;

@@ -1,0 +1,48 @@
+{
+  "$schema": "./biobuzz31767.schema.json",
+  "meta": {
+    "configName": "rw_bb1", // Read as: Robo Warriors BioBuzz 1
+    "teamNumber": "31767", // Keep as string
+    "teamName": "RoboWarriors",
+    "version": "0.0.2", // Config Version; Change every time this file is changed
+    "game": "BIOBUZZ", // Game Name;; 2025: DECODE; 2026: BIOBUZZ
+    "year": 2026, // Add one for secondary year
+    "lastEdited": "2026-12-01",
+    "debug": false
+  },
+
+  "hardware": {
+    "motorConfig": {
+      // fl, fr, bl, br are all required.
+      "fl": ["FrontLeft", "FORWARD", "RUN_WITHOUT_ENCODER", "BRAKE"],
+      "fr": ["FrontRight", "REVERSE", "RUN_WITHOUT_ENCODER", "BRAKE"],
+      "bl": ["BackLeft", "REVERSE", "RUN_WITHOUT_ENCODER", "BRAKE"],
+      "br": ["BackRight", "REVERSE", "RUN_WITHOUT_ENCODER", "BRAKE"],
+
+      "intake": ["intake", "FORWARD", "RUN_WITHOUT_ENCODER", "BRAKE"],
+      "outtake": ["outtake", "FORWARD", "RUN_WITHOUT_ENCODER", "FLOAT"],
+      "launchingMotor": ["launchingMotor", "FORWARD", "RUN_WITHOUT_ENCODER", "BRAKE"]
+    },
+    "servoConfig": {
+      "turret": ["turret"],
+      "svt": ["svt"]
+    },
+    "imuConfig": {
+      // None || NOT SETUP DO NOT USE
+    }
+  },
+
+  "motorPowers":{
+    "speedLimits": {
+      "fl": 0.7,
+      "fr": 0.7,
+      "bl": 0.7,
+      "br": 0.7
+    },
+    "intake": [0.7],
+    "outtake": [0.95],
+    "launchingMotor": [0.8]
+  },
+
+  "controls": { "scheme": "joystick", "invert": false, "deadZone": 0.1 }
+}

@@ -80,8 +80,3 @@ lint/generated/
 lint/outputs/
 lint/tmp/
 # lint/reports/
-
-# Control Schemes
-*.json
-*.jsonc
-!RoboWarriors/biobuzz31767.schema.json

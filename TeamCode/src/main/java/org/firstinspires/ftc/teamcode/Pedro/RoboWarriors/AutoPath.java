@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.RoboWarriors.Autonomus;
+package org.firstinspires.ftc.teamcode.Pedro.RoboWarriors;
 
 import com.pedropathing.api.Paths;
 
@@ -14,7 +14,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.pedro.RoboWarriors.Constants;
+import org.firstinspires.ftc.teamcode.Pedro.RoboWarriors.Constants;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
 public class AutoPath extends LinearOpMode {

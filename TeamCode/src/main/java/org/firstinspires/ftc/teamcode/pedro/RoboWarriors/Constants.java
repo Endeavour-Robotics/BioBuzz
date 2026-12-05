@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.pedro.RoboWarriors;
+package org.firstinspires.ftc.teamcode.Pedro.RoboWarriors;
 
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;

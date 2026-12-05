@@ -14,7 +14,7 @@
   "hardware": {
     "motorConfig": {
       // fl, fr, bl, br are all required.
-      "fl": ["FrontLeft", "FORWARD", "RUN_WITHOUT_ENCODER", "BRAKE"],
+      "fl": ["FrontLeft", "REVERSE", "RUN_WITHOUT_ENCODER", "BRAKE"],
       "fr": ["FrontRight", "REVERSE", "RUN_WITHOUT_ENCODER", "BRAKE"],
       "bl": ["BackLeft", "REVERSE", "RUN_WITHOUT_ENCODER", "BRAKE"],
       "br": ["BackRight", "REVERSE", "RUN_WITHOUT_ENCODER", "BRAKE"],

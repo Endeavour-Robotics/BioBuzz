@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.pedro.TechTitans;
+package org.firstinspires.ftc.teamcode.Pedro.TechTitans;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.revhub.localizers.PinpointConfig;
